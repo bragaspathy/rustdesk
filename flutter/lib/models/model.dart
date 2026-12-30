@@ -2274,6 +2274,14 @@ class CanvasModel with ChangeNotifier {
   bool _locked = false;
   double _devicePixelRatio = 1.0;
   Size _size = Size.zero;
+  // Right-docked side panel state (lib/agent/side_panel.dart).
+  final toolsOpen = false.obs;
+  final chatOpen = false.obs;
+  double get sidePanelWidth => toolsOpen.value
+      ? 560
+      : chatOpen.value
+          ? 320
+          : 0;
   // the tabbar over the image
   // double tabBarHeight = 0.0;
   // the window border's width
@@ -2368,7 +2376,8 @@ class CanvasModel with ChangeNotifier {
     final mediaData = MediaQueryData.fromView(ui.window);
     final size = mediaData.size;
     // If minimized, w or h may be negative here.
-    double w = size.width - leftToEdge - rightToEdge;
+    double w =
+        size.width - leftToEdge - rightToEdge - sidePanelWidth;
     double h = size.height - topToEdge - bottomToEdge;
     if (isMobile) {
       // Account for horizontal safe area insets on both orientations.

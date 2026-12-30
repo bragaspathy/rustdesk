@@ -5,6 +5,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:draggable_float_widget/draggable_float_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/agent/chat_log.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/desktop/widgets/windows_cm_window_position.dart';
@@ -210,6 +211,11 @@ class ChatModel with ChangeNotifier {
 
   showChatWindowOverlay(
       {Offset? chatInitPos, bool requestSoftKeyboard = true}) {
+    if (_isDocked) {
+      parent.target?.canvasModel.chatOpen.value = true;
+      requestChatInputFocus();
+      return;
+    }
     if (chatWindowOverlayEntry != null) return;
     isWindowFocus.value = true;
     _blockableOverlayState.setMiddleBlocked(true);
@@ -250,7 +256,11 @@ class ChatModel with ChangeNotifier {
     requestChatInputFocus();
   }
 
+  // Session windows render chat inside lib/agent/side_panel.dart.
+  bool get _isDocked => isDesktop && !isConnManager;
+
   hideChatWindowOverlay() {
+    if (_isDocked) parent.target?.canvasModel.chatOpen.value = false;
     if (chatWindowOverlayEntry != null) {
       _blockableOverlayState.setMiddleBlocked(false);
       chatWindowOverlayEntry!.remove();
@@ -262,8 +272,9 @@ class ChatModel with ChangeNotifier {
     }
   }
 
-  _isChatOverlayHide() =>
-      ((!(isDesktop || isWebDesktop) && chatIconOverlayEntry == null) ||
+  _isChatOverlayHide() => _isDocked
+      ? parent.target?.canvasModel.chatOpen.value != true
+      : ((!(isDesktop || isWebDesktop) && chatIconOverlayEntry == null) ||
           chatWindowOverlayEntry == null);
 
   toggleChatOverlay({Offset? chatInitPos, bool requestSoftKeyboard = true}) {
@@ -294,9 +305,8 @@ class ChatModel with ChangeNotifier {
           await toggleCMChatPage(key);
         }
       } else {
-        if (_isChatOverlayHide()) {
-          await toggleChatOverlay();
-        }
+        // Avoid stealing focus while the user may be typing on the remote PC.
+        parent.target?.canvasModel.chatOpen.value = true;
       }
     } else {
       if (key.connId == clientModeID) {
@@ -404,6 +414,7 @@ class ChatModel with ChangeNotifier {
     }
 
     final messagekey = MessageKey(peerId, id);
+    appendChatLog(peerId, 'in', text);
 
     // mobile: first message show overlay icon
     if (!isDesktop && chatIconOverlayEntry == null) {
@@ -498,6 +509,7 @@ class ChatModel with ChangeNotifier {
     }
     message.text = trimmedText;
     insertMessage(_currentKey, message);
+    appendChatLog(_currentKey.peerId, 'out', message.text);
     if (_currentKey.connId == clientModeID && parent.target != null) {
       bind.sessionSendChat(sessionId: sessionId, text: message.text);
     } else {

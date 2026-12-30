@@ -2,6 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/agent/session_badge.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/peer_tab_model.dart';
@@ -163,6 +164,12 @@ class _PeerCardState extends State<_PeerCard>
               children: [
                 getPlatformImage(peer.platform, size: isPortrait ? 38 : 30)
                     .paddingAll(6),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: sessionBadge(peer.id, compact: true),
+                ),
                 if (_shouldBuildPasswordIcon(peer))
                   Positioned(
                     top: 1,
@@ -313,11 +320,18 @@ class _PeerCardState extends State<_PeerCard>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                child:
-                                    getPlatformImage(peer.platform, size: 60),
+                              // Shrinks to make room for the session line.
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    child: getPlatformImage(peer.platform,
+                                        size: 60),
+                                  ),
+                                ),
                               ),
+                              sessionBadge(peer.id),
                               Row(
                                 children: [
                                   Expanded(

@@ -25,6 +25,7 @@ import '../widgets/remote_toolbar.dart';
 import '../widgets/kb_layout_type_chooser.dart';
 import '../widgets/tabbar_widget.dart';
 import 'macos_full_screen_focus_recovery.dart';
+import 'package:flutter_hbb/agent/side_panel.dart';
 
 import 'package:flutter_hbb/native/custom_cursor.dart'
     if (dart.library.html) 'package:flutter_hbb/web/custom_cursor.dart';
@@ -293,7 +294,10 @@ class _RemotePageState extends State<RemotePage>
   // Every Windows requestFocus() must pass this, or a blocking dialog or an
   // inactive tab could hand remote input to this page.
   bool get _windowsCanFocusRemoteInput =>
-      _isSelectedTab && _blockableOverlayState.middleBlocked.isFalse;
+      _isSelectedTab &&
+      _blockableOverlayState.middleBlocked.isFalse &&
+      // Hovering the picture must not redirect a half-typed chat message.
+      !_ffi.chatModel.inputNode.hasFocus;
 
   bool get _isMacOSKeyboardContextActive {
     return stateGlobal.isFocused.value && !_isWindowBlur && _isSelectedTab;
@@ -740,7 +744,7 @@ class _RemotePageState extends State<RemotePage>
     bodyWidget() {
       return Stack(
         children: [
-          Container(
+          withSidePanel(_ffi, Container(
               color: kColorCanvas,
               child: RawKeyFocusScope(
                   focusNode: _rawKeyFocusNode,
@@ -765,7 +769,7 @@ class _RemotePageState extends State<RemotePage>
                     }
                   },
                   inputModel: _ffi.inputModel,
-                  child: getBodyForDesktop(context))),
+                  child: getBodyForDesktop(context)))),
           Stack(
             children: [
               _ffi.ffiModel.pi.isSet.isTrue &&

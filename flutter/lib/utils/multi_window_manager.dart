@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:desktop_multi_window/desktop_multi_window.dart';
@@ -8,6 +9,10 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/main.dart';
 import 'package:flutter_hbb/models/input_model.dart';
+import 'package:flutter_hbb/agent/connected_sessions.dart';
+import 'package:get/get.dart';
+
+part 'package:flutter_hbb/agent/session_watch.dart';
 
 /// must keep the order
 // ignore: constant_identifier_names

@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 
+import 'package:flutter_hbb/agent/side_panel.dart';
 import '../../consts.dart';
 import '../../common/widgets/overlay.dart';
 import '../../common.dart';
@@ -278,10 +279,12 @@ class _ViewCameraPageState extends State<ViewCameraPage>
     bodyWidget() {
       return Stack(
         children: [
-          Container(
-            color: kColorCanvas,
-            child: getBodyForDesktop(context),
-          ),
+          withSidePanel(
+              _ffi,
+              Container(
+                color: kColorCanvas,
+                child: getBodyForDesktop(context),
+              )),
           Stack(
             children: [
               _ffi.ffiModel.pi.isSet.isTrue &&

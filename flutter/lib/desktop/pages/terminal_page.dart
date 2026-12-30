@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/desktop/widgets/tabbar_widget.dart';
 import 'package:flutter_hbb/models/model.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/terminal_model.dart';
 import 'package:flutter_hbb/models/terminal_mouse_handler.dart';
 import 'terminal_connection_manager.dart';
@@ -119,7 +120,9 @@ class _TerminalPageState extends State<TerminalPage>
       // Note: When a connection exists, the ref count will be > 1 after this terminal is added
       final isExistingConnection =
           TerminalConnectionManager.hasConnection(widget.id) &&
-              TerminalConnectionManager.getTerminalCount(widget.id) > 1;
+                  TerminalConnectionManager.getTerminalCount(widget.id) > 1 ||
+              // Joined an existing connection opened by a hidden data command.
+              bind.sessionIsMultiUiSession(sessionId: _ffi.sessionId);
 
       if (!isExistingConnection) {
         // First terminal - show loading dialog, wait for onReady
